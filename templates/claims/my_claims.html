@@ -1,0 +1,132 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Claims | CampusFind{% endblock %}
+
+{% block extra_css %}
+<style>
+    .claims-container {
+        max-width: 1000px;
+        margin: 45px auto;
+        padding: 20px;
+    }
+
+    .claims-container h1 {
+        color: #1e293b;
+        margin-bottom: 25px;
+    }
+
+    .claim-card {
+        background: white;
+        padding: 24px;
+        border-radius: 14px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+    }
+
+    .claim-card h3 {
+        margin-top: 0;
+        color: #315eea;
+    }
+
+    .claim-info {
+        color: #475569;
+        line-height: 1.8;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: bold;
+        text-transform: capitalize;
+    }
+
+    .pending { background: #fef3c7; color: #92400e; }
+    .approved { background: #dcfce7; color: #166534; }
+    .rejected { background: #fee2e2; color: #991b1b; }
+
+    .action-btn {
+        border: none;
+        padding: 10px 18px;
+        border-radius: 7px;
+        color: white;
+        cursor: pointer;
+        margin-right: 8px;
+        font-weight: 600;
+    }
+
+    .approve { background: #16a34a; }
+    .reject { background: #dc2626; }
+
+    .empty-state {
+        background: white;
+        padding: 35px;
+        text-align: center;
+        border-radius: 14px;
+        color: #64748b;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="claims-container">
+
+    <h1>Claims Received</h1>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    {% for claim in claims %}
+        <div class="claim-card">
+
+            <h3>{{ claim.item.item_name }}</h3>
+
+            <div class="claim-info">
+                <p><strong>Claimant:</strong> {{ claim.claimant.get_full_name|default:claim.claimant.username }}</p>
+
+                <p><strong>Email:</strong> {{ claim.claimant.email }}</p>
+
+                <p><strong>Reason:</strong> {{ claim.reason }}</p>
+
+                <p><strong>Submitted:</strong> {{ claim.created_at|date:"d M Y, h:i A" }}</p>
+
+                <p>
+                    <strong>Status:</strong>
+                    <span class="status {{ claim.status }}">
+                        {{ claim.get_status_display }}
+                    </span>
+                </p>
+            </div>
+
+            {% if claim.status == 'pending' %}
+                <form method="POST" action="{% url 'review_claim' claim.id %}">
+                    {% csrf_token %}
+
+                    <button type="submit" name="action" value="approve"
+                            class="action-btn approve">
+                        Approve
+                    </button>
+
+                    <button type="submit" name="action" value="reject"
+                            class="action-btn reject">
+                        Reject
+                    </button>
+                </form>
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+        <div class="empty-state">
+            <h3>No claims received yet</h3>
+            <p>Claims submitted on your reported found items will appear here.</p>
+        </div>
+    {% endfor %}
+
+</div>
+{% endblock %}

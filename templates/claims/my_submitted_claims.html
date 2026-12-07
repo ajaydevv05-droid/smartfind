@@ -1,0 +1,236 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Submitted Claims | CampusFind{% endblock %}
+
+{% block extra_css %}
+<style>
+    .submitted-container {
+        max-width: 1100px;
+        margin: 45px auto;
+        padding: 0 20px;
+    }
+
+    .page-heading {
+        margin-bottom: 30px;
+    }
+
+    .page-heading h1 {
+        font-size: 30px;
+        color: #1e293b;
+        margin-bottom: 8px;
+    }
+
+    .page-heading p {
+        color: #64748b;
+    }
+
+    .claim-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 18px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+    }
+
+    .claim-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .claim-top h3 {
+        color: #1e293b;
+        font-size: 20px;
+        margin: 0;
+    }
+
+    .status {
+        padding: 7px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .approved {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .rejected {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .claim-details {
+        color: #475569;
+        line-height: 1.8;
+        font-size: 14px;
+    }
+
+    .claim-details strong {
+        color: #1e293b;
+    }
+
+    .claim-reason {
+        background: #f8fafc;
+        padding: 14px;
+        border-radius: 9px;
+        margin-top: 14px;
+        color: #475569;
+        line-height: 1.6;
+    }
+
+    .claim-date {
+        color: #94a3b8;
+        font-size: 12px;
+        margin-top: 14px;
+    }
+
+    .empty-state {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        text-align: center;
+        padding: 55px 20px;
+    }
+
+    .empty-state .emoji {
+        font-size: 45px;
+        margin-bottom: 15px;
+    }
+
+    .empty-state h3 {
+        color: #1e293b;
+        margin-bottom: 8px;
+    }
+
+    .empty-state p {
+        color: #64748b;
+        margin-bottom: 20px;
+    }
+
+    .browse-btn {
+        display: inline-block;
+        background: #315eea;
+        color: white;
+        text-decoration: none;
+        padding: 11px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+    .browse-btn:hover {
+        background: #244ac4;
+    }
+
+    @media(max-width: 600px) {
+        .claim-top {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .page-heading h1 {
+            font-size: 25px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="submitted-container">
+
+    <div class="page-heading">
+        <h1>My Submitted Claims</h1>
+        <p>Track the status of your lost item claim requests.</p>
+    </div>
+
+    {% if claims %}
+
+        {% for claim in claims %}
+
+            <div class="claim-card">
+
+                <div class="claim-top">
+                    <h3>{{ claim.item.item_name }}</h3>
+
+                    <span class="status {{ claim.status }}">
+                        {{ claim.get_status_display }}
+                    </span>
+                </div>
+
+                <div class="claim-details">
+                    <p>
+                        <strong>Item Category:</strong>
+                        {{ claim.item.category.name }}
+                    </p>
+
+                    <p>
+                        <strong>Item Location:</strong>
+                        {{ claim.item.location }}
+                    </p>
+
+                    <p>
+                        <strong>Reported By:</strong>
+                        {{ claim.item.reported_by.get_full_name|default:claim.item.reported_by.username }}
+                    </p>
+
+                    <p>
+                        <strong>Report Date:</strong>
+                        {{ claim.item.item_date }}
+                    </p>
+                </div>
+
+                <div class="claim-reason">
+                    <strong>Your Claim Reason:</strong>
+                    <p>{{ claim.reason }}</p>
+                </div>
+
+                <div class="claim-date">
+                    Submitted on: {{ claim.created_at|date:"d M Y, h:i A" }}
+                </div>
+
+                {% if claim.status == 'pending' %}
+                    <p class="claim-date">
+                        Waiting for the person who reported this item to review your claim.
+                    </p>
+                {% elif claim.status == 'approved' %}
+                    <p class="claim-date">
+                        Your claim has been approved!
+                    </p>
+                {% elif claim.status == 'rejected' %}
+                    <p class="claim-date">
+                        Your claim request was rejected.
+                    </p>
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-state">
+            <div class="emoji">📋</div>
+            <h3>No Submitted Claims Yet</h3>
+            <p>You haven't submitted any claim requests.</p>
+
+            <a href="{% url 'item_list' %}" class="browse-btn">
+                Browse Found Items
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}

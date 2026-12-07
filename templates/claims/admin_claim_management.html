@@ -1,0 +1,325 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Manage Claims | CampusFind{% endblock %}
+
+{% block content %}
+<style>
+    .page-container {
+        max-width: 1150px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+
+    .page-header {
+        background: #1e293b;
+        color: white;
+        padding: 28px;
+        border-radius: 14px;
+        margin-bottom: 25px;
+    }
+
+    .page-header p {
+        color: #cbd5e1;
+        margin-top: 6px;
+    }
+
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.07);
+    }
+
+    .stat-card h2 {
+        color: #315eea;
+        margin-top: 8px;
+        font-size: 27px;
+    }
+
+    .filters {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+
+    .filter-btn {
+        padding: 9px 17px;
+        border: 1px solid #dbe2ea;
+        border-radius: 7px;
+        color: #334155;
+        background: white;
+        font-weight: 600;
+    }
+
+    .filter-btn.active {
+        background: #315eea;
+        color: white;
+        border-color: #315eea;
+    }
+
+    .claim-card {
+        background: white;
+        border-radius: 12px;
+        padding: 22px;
+        margin-bottom: 18px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.07);
+    }
+
+    .claim-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 15px;
+    }
+
+    .claim-details p {
+        margin: 8px 0;
+        color: #475569;
+        overflow-wrap: anywhere;
+    }
+
+    .status {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: capitalize;
+    }
+
+    .pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .approved {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .rejected {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 18px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 9px 17px;
+        border: none;
+        border-radius: 7px;
+        color: white;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .approve-btn {
+        background: #16a34a;
+    }
+
+    .reject-btn {
+        background: #dc2626;
+    }
+
+    .empty {
+        background: white;
+        padding: 35px;
+        text-align: center;
+        border-radius: 12px;
+        color: #64748b;
+    }
+
+    @media(max-width: 600px) {
+        .page-container {
+            padding: 14px;
+            margin: 20px auto;
+        }
+
+        .page-header {
+            padding: 22px;
+        }
+    }
+</style>
+
+<div class="page-container">
+
+    <div class="page-header">
+        <h2>Claim Management</h2>
+        <p>View and manage all student claim requests.</p>
+    </div>
+
+    <!-- STATISTICS -->
+    <div class="stats">
+
+        <div class="stat-card">
+            <p>Total Claims</p>
+            <h2>{{ total_claims }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Pending</p>
+            <h2>{{ pending_count }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Approved</p>
+            <h2>{{ approved_count }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Rejected</p>
+            <h2>{{ rejected_count }}</h2>
+        </div>
+
+    </div>
+
+    <!-- FILTERS -->
+    <div class="filters">
+
+        <a href="?status=all"
+           class="filter-btn {% if selected_status == 'all' %}active{% endif %}">
+            All Claims
+        </a>
+
+        <a href="?status=pending"
+           class="filter-btn {% if selected_status == 'pending' %}active{% endif %}">
+            Pending
+        </a>
+
+        <a href="?status=approved"
+           class="filter-btn {% if selected_status == 'approved' %}active{% endif %}">
+            Approved
+        </a>
+
+        <a href="?status=rejected"
+           class="filter-btn {% if selected_status == 'rejected' %}active{% endif %}">
+            Rejected
+        </a>
+
+    </div>
+
+    <!-- CLAIM LIST -->
+    {% for claim in claims %}
+
+        <div class="claim-card">
+
+            <div class="claim-top">
+
+                <h3>Claim #{{ claim.id }} - {{ claim.item.item_name }}</h3>
+
+                <span class="status {{ claim.status }}">
+                    {{ claim.status }}
+                </span>
+
+            </div>
+
+            <div class="claim-details">
+
+                <p>
+                    <strong>Claimant:</strong>
+                    {{ claim.claimant.username }}
+                </p>
+
+                <p>
+                    <strong>Claimant Email:</strong>
+                    {{ claim.claimant.email }}
+                </p>
+
+                <p>
+                    <strong>Reported By:</strong>
+                    {{ claim.item.reported_by.username }}
+                </p>
+
+                <p>
+                    <strong>Item Type:</strong>
+                    {{ claim.item.item_type|title }}
+                </p>
+
+                <p>
+                    <strong>Location:</strong>
+                    {{ claim.item.location }}
+                </p>
+
+                <p>
+                    <strong>Claim Reason:</strong>
+                    {{ claim.reason }}
+                </p>
+
+                <p>
+                    <strong>Submitted:</strong>
+                    {{ claim.created_at|date:"d M Y, h:i A" }}
+                </p>
+
+                {% if claim.reviewed_by %}
+                    <p>
+                        <strong>Reviewed By:</strong>
+                        {{ claim.reviewed_by.username }}
+                    </p>
+                {% endif %}
+
+            </div>
+
+            {% if claim.status == 'pending' %}
+
+                <div class="actions">
+
+                    <form method="POST"
+                          action="{% url 'admin_review_claim' claim.id %}">
+                        {% csrf_token %}
+
+                        <input type="hidden" name="action" value="approve">
+
+                        <button type="submit"
+                                class="btn approve-btn"
+                                onclick="return confirm('Are you sure you want to approve this claim?')">
+                            Approve Claim
+                        </button>
+
+                    </form>
+
+                    <form method="POST"
+                          action="{% url 'admin_review_claim' claim.id %}">
+                        {% csrf_token %}
+
+                        <input type="hidden" name="action" value="reject">
+
+                        <button type="submit"
+                                class="btn reject-btn"
+                                onclick="return confirm('Are you sure you want to reject this claim?')">
+                            Reject Claim
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty">
+            <h3>No claims found</h3>
+            <p>There are no claims under this filter.</p>
+        </div>
+
+    {% endfor %}
+
+</div>
+{% endblock %}

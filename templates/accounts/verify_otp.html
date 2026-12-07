@@ -1,0 +1,51 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Verify Email | CampusFind{% endblock %}
+
+{% block content %}
+
+<div style="max-width:450px; margin:60px auto; padding:30px;
+            background:white; border-radius:14px;
+            box-shadow:0 5px 25px rgba(0,0,0,0.08);">
+
+    <h2 style="text-align:center;">Verify Your Email</h2>
+
+    <p style="text-align:center; color:#64748b;">
+        Enter the 6-digit OTP sent to {{ email }}
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label for="otp">Verification OTP</label>
+
+        <input
+            type="text"
+            id="otp"
+            name="otp"
+            maxlength="6"
+            minlength="6"
+            pattern="[0-9]{6}"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            required
+            placeholder="Enter 6-digit OTP"
+            oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 6);"
+            style="width:100%; padding:13px; margin:12px 0;
+                   border:1px solid #ddd; border-radius:8px;
+                   box-sizing:border-box; font-size:18px;"
+        >
+
+        <button
+            type="submit"
+            style="width:100%; padding:13px; background:#315df5;
+                   color:white; border:0; border-radius:8px;
+                   cursor:pointer; font-weight:bold;">
+            Verify Email
+        </button>
+    </form>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,64 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="max-width:850px; margin:40px auto; padding:25px;">
+
+    <h2>My Notifications</h2>
+    <p>Possible matches for your lost items.</p>
+
+    {% for notification in notifications %}
+        <div style="background:white; padding:20px; margin:15px 0;
+                    border-radius:10px; border:1px solid #ddd;">
+
+            <h3>Possible Item Match Found!</h3>
+
+            <p>
+                A possible match was found for your lost item:
+                <strong>{{ notification.lost_item.item_name }}</strong>
+            </p>
+
+            <p>
+                Found item:
+                <strong>{{ notification.found_item.item_name }}</strong>
+            </p>
+
+            <p>
+                Match score: {{ notification.match_score }}%
+            </p>
+
+            <p>
+                Reported by:
+                {{ notification.found_item.reported_by.username }}
+            </p>
+
+            <p>
+                Status:
+                {% if notification.is_read %}
+                    Read
+                {% else %}
+                    <strong>Unread</strong>
+                {% endif %}
+            </p>
+
+            <a href="{% url 'item_detail' notification.found_item.id %}">
+                View Found Item
+            </a>
+
+            {% if not notification.is_read %}
+                <form method="POST"
+                      action="{% url 'mark_notification_read' notification.id %}"
+                      style="margin-top:12px;">
+                    {% csrf_token %}
+                    <button type="submit">Mark as Read</button>
+                </form>
+            {% endif %}
+
+        </div>
+
+    {% empty %}
+        <p>No notifications yet.</p>
+    {% endfor %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,420 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Manage Items | CampusFind{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-items-page {
+        width: 90%;
+        max-width: 1200px;
+        margin: 45px auto;
+    }
+
+    .page-heading {
+        margin-bottom: 25px;
+    }
+
+    .page-heading h1 {
+        font-family: 'Outfit', sans-serif;
+        font-size: 30px;
+        color: #172554;
+    }
+
+    .page-heading p {
+        color: #64748b;
+        margin-top: 5px;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-bottom: 28px;
+    }
+
+    .stat-card {
+        background: #fff;
+        padding: 22px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+
+    .stat-card p {
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .stat-card h2 {
+        font-size: 27px;
+        margin-top: 5px;
+        color: #172554;
+    }
+
+    .filter-card {
+        background: white;
+        padding: 22px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        margin-bottom: 25px;
+    }
+
+    .filter-form {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr auto auto;
+        gap: 12px;
+    }
+
+    .filter-form input,
+    .filter-form select {
+        width: 100%;
+        padding: 11px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        font-family: inherit;
+        outline: none;
+    }
+
+    .btn {
+        border: none;
+        border-radius: 7px;
+        padding: 11px 17px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        text-align: center;
+        display: inline-block;
+    }
+
+    .search-btn {
+        background: #315eea;
+        color: white;
+    }
+
+    .reset-btn {
+        background: #e2e8f0;
+        color: #334155;
+    }
+
+    .table-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        overflow-x: auto;
+    }
+
+    .table-card h2 {
+        padding: 20px;
+        font-size: 19px;
+        color: #172554;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 850px;
+    }
+
+    th, td {
+        padding: 14px 16px;
+        text-align: left;
+        border-top: 1px solid #e2e8f0;
+        font-size: 14px;
+    }
+
+    th {
+        background: #f8fafc;
+        color: #475569;
+        font-weight: 700;
+    }
+
+    td {
+        color: #334155;
+    }
+
+    .item-image {
+        width: 55px;
+        height: 55px;
+        object-fit: cover;
+        border-radius: 7px;
+    }
+
+    .no-image {
+        width: 55px;
+        height: 55px;
+        background: #f1f5f9;
+        border-radius: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+    }
+
+    .badge {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-block;
+    }
+
+    .lost {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .found {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .open {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .claimed {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .returned {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .closed {
+        background: #e2e8f0;
+        color: #475569;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+    }
+
+    .edit-btn {
+        background: #315eea;
+        color: white;
+    }
+
+    .delete-btn {
+        background: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 45px 20px;
+        color: #64748b;
+    }
+
+    .messages {
+        margin-bottom: 20px;
+    }
+
+    .message {
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    @media (max-width: 850px) {
+        .filter-form {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    @media (max-width: 550px) {
+        .filter-form,
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .page-heading h1 {
+            font-size: 24px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-items-page">
+
+    <div class="page-heading">
+        <h1>Manage Items</h1>
+        <p>View, search, edit and manage all lost and found reports.</p>
+    </div>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <p>Total Reports</p>
+            <h2>{{ total_items }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Lost Reports</p>
+            <h2>{{ lost_count }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Found Reports</p>
+            <h2>{{ found_count }}</h2>
+        </div>
+
+    </div>
+
+    <div class="filter-card">
+
+        <form method="GET" class="filter-form">
+
+            <input
+                type="text"
+                name="q"
+                placeholder="Search item, location or reporter..."
+                value="{{ search_query }}"
+            >
+
+            <select name="type">
+                <option value="">All Types</option>
+                <option value="lost" {% if selected_type == 'lost' %}selected{% endif %}>Lost</option>
+                <option value="found" {% if selected_type == 'found' %}selected{% endif %}>Found</option>
+            </select>
+
+            <select name="status">
+                <option value="">All Statuses</option>
+                <option value="open" {% if selected_status == 'open' %}selected{% endif %}>Open</option>
+                <option value="claimed" {% if selected_status == 'claimed' %}selected{% endif %}>Claimed</option>
+                <option value="returned" {% if selected_status == 'returned' %}selected{% endif %}>Returned</option>
+                <option value="closed" {% if selected_status == 'closed' %}selected{% endif %}>Closed</option>
+            </select>
+
+            <button type="submit" class="btn search-btn">Search</button>
+
+            <a href="{% url 'admin_item_management' %}" class="btn reset-btn">Reset</a>
+
+        </form>
+
+    </div>
+
+    <div class="table-card">
+
+        <h2>All Item Reports ({{ items|length }})</h2>
+
+        {% if items %}
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Item</th>
+                        <th>Type</th>
+                        <th>Category</th>
+                        <th>Location</th>
+                        <th>Reported By</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in items %}
+
+                        <tr>
+
+                            <td>
+                                {% if item.item_image %}
+                                    <img src="{{ item.item_image.url }}" class="item-image" alt="{{ item.item_name }}">
+                                {% else %}
+                                    <div class="no-image">📦</div>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <strong>{{ item.item_name }}</strong>
+                                <br>
+                                <small>{{ item.created_at|date:"d M Y" }}</small>
+                            </td>
+
+                            <td>
+                                <span class="badge {{ item.item_type }}">
+                                    {{ item.get_item_type_display }}
+                                </span>
+                            </td>
+
+                            <td>{{ item.category.name }}</td>
+
+                            <td>{{ item.location }}</td>
+
+                            <td>{{ item.reported_by.username }}</td>
+
+                            <td>
+                                <span class="badge {{ item.status }}">
+                                    {{ item.get_status_display }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="action-buttons">
+
+                                    <a
+                                        href="{% url 'admin_edit_item' item.id %}"
+                                        class="btn edit-btn">
+                                        Edit
+                                    </a>
+
+                                    <form
+                                        method="POST"
+                                        action="{% url 'admin_delete_item' item.id %}"
+                                        onsubmit="return confirm('Are you sure you want to delete this item? Its related claims will also be deleted.');">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit" class="btn delete-btn">
+                                            Delete
+                                        </button>
+
+                                    </form>
+
+                                </div>
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h3>No items found</h3>
+                <p>Try changing your search or filters.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

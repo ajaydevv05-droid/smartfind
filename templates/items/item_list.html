@@ -1,0 +1,518 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Browse Items | CampusFind{% endblock %}
+
+{% block extra_css %}
+<style>
+.items-page {
+    background: #f5f8ff;
+    min-height: 80vh;
+    padding: 45px 20px;
+    color: #17264d;
+}
+
+.items-container {
+    max-width: 1150px;
+    margin: auto;
+}
+
+/* PAGE HEADER */
+.items-header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.items-header h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.items-header h1 span {
+    color: #315df5;
+}
+
+.items-header p {
+    color: #8290a9;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* SEARCH */
+.search-section {
+    background: white;
+    padding: 22px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 20px rgba(31,65,125,0.04);
+}
+
+.search-form {
+    display: flex;
+    gap: 12px;
+}
+
+.search-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 13px 16px;
+    border: 1px solid #dce3f2;
+    border-radius: 9px;
+    outline: none;
+    font-size: 14px;
+}
+
+.search-form input:focus {
+    border-color: #315df5;
+}
+
+.search-form button {
+    padding: 13px 24px;
+    border: none;
+    background: #315df5;
+    color: white;
+    border-radius: 9px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.search-form button:hover {
+    background: #2149d8;
+}
+
+/* FILTERS */
+.filter-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.filter-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.filter-buttons a {
+    text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 25px;
+    background: white;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+    border: 1px solid #e5eaf5;
+    transition: 0.3s;
+}
+
+.filter-buttons a:hover,
+.filter-buttons a.active {
+    background: #315df5;
+    color: white;
+    border-color: #315df5;
+}
+
+.items-count {
+    color: #8290a9;
+    font-size: 13px;
+}
+
+/* ITEM GRID */
+.items-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+/* ITEM CARD */
+.item-card {
+    display: block;
+    background: white;
+    color: inherit;
+    text-decoration: none;
+    border-radius: 15px;
+    overflow: hidden;
+    border: 1px solid #edf0f7;
+    box-shadow: 0 5px 20px rgba(31,65,125,0.04);
+    transition: 0.3s;
+}
+
+.item-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(31,65,125,0.10);
+}
+
+.item-card:focus-visible {
+    outline: 3px solid #315df5;
+    outline-offset: 3px;
+}
+
+.item-image {
+    height: 190px;
+    background: #eaf0ff;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    position: relative;
+}
+
+.item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.no-image {
+    font-size: 55px;
+}
+
+.item-type {
+    position: absolute;
+    top: 13px;
+    left: 13px;
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.lost-badge {
+    background: #fff0e8;
+    color: #dc6426;
+}
+
+.found-badge {
+    background: #e5f8ed;
+    color: #21854b;
+}
+
+.item-content {
+    padding: 20px;
+}
+
+.item-content h3 {
+    font-size: 17px;
+    margin-bottom: 9px;
+    color: #17264d;
+}
+
+.item-category {
+    color: #315df5;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.item-description {
+    color: #8290a9;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 15px;
+    min-height: 42px;
+}
+
+.item-details {
+    border-top: 1px solid #edf0f7;
+    padding-top: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.item-details p {
+    color: #71809a;
+    font-size: 12px;
+}
+
+.item-date {
+    color: #94a0b5;
+    font-size: 11px;
+    margin-top: 12px;
+}
+
+.view-details {
+    display: block;
+    color: #315df5;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 17px;
+}
+
+/* EMPTY STATE */
+.empty-state {
+    background: white;
+    border-radius: 15px;
+    padding: 55px 20px;
+    text-align: center;
+    grid-column: 1 / -1;
+}
+
+.empty-state .empty-icon {
+    font-size: 55px;
+    margin-bottom: 15px;
+}
+
+.empty-state h2 {
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.empty-state p {
+    color: #8290a9;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.empty-state a {
+    display: inline-block;
+    margin-top: 20px;
+    background: #315df5;
+    color: white;
+    text-decoration: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+    .items-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .items-page {
+        padding: 30px 14px;
+    }
+
+    .items-header h1 {
+        font-size: 26px;
+    }
+
+    .items-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .search-form {
+        flex-direction: column;
+    }
+
+    .search-form button {
+        width: 100%;
+    }
+
+    .filter-section {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<main class="items-page">
+
+    <div class="items-container">
+
+        <!-- PAGE HEADER -->
+        <section class="items-header">
+
+            <h1>
+                Explore Lost & <span>Found Items</span>
+            </h1>
+
+            <p>
+                Search for lost belongings or help someone
+                reconnect with their missing items.
+            </p>
+
+        </section>
+
+
+        <!-- SEARCH FORM -->
+        <section class="search-section">
+
+            <form method="GET" class="search-form">
+
+                <input
+                    type="text"
+                    name="q"
+                    placeholder="Search item name, description or location..."
+                    value="{{ search_query }}"
+                >
+
+                {% if selected_type %}
+                    <input
+                        type="hidden"
+                        name="type"
+                        value="{{ selected_type }}"
+                    >
+                {% endif %}
+
+                <button type="submit">
+                    🔍 Search
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- FILTER BUTTONS -->
+        <section class="filter-section">
+
+            <div class="filter-buttons">
+
+                <a
+                    href="?q={{ search_query|urlencode }}"
+                    class="{% if not selected_type %}active{% endif %}">
+                    All Items
+                </a>
+
+                <a
+                    href="?type=lost&q={{ search_query|urlencode }}"
+                    class="{% if selected_type == 'lost' %}active{% endif %}">
+                    🔎 Lost Items
+                </a>
+
+                <a
+                    href="?type=found&q={{ search_query|urlencode }}"
+                    class="{% if selected_type == 'found' %}active{% endif %}">
+                    🎒 Found Items
+                </a>
+
+            </div>
+
+            <p class="items-count">
+                {{ items|length }} item(s) found
+            </p>
+
+        </section>
+
+
+        <!-- ITEMS GRID -->
+        <section class="items-grid">
+
+            {% for item in items %}
+
+                <!-- CLICKABLE ITEM CARD -->
+                <a
+                    href="{% url 'item_detail' item.id %}"
+                    class="item-card"
+                >
+
+                    <!-- IMAGE -->
+                    <div class="item-image">
+
+                        {% if item.item_image %}
+
+                            <img
+                                src="{{ item.item_image.url }}"
+                                alt="{{ item.item_name }}"
+                                loading="lazy"
+                            >
+
+                        {% else %}
+
+                            <div class="no-image">📦</div>
+
+                        {% endif %}
+
+
+                        <!-- LOST / FOUND BADGE -->
+                        {% if item.item_type == 'lost' %}
+
+                            <span class="item-type lost-badge">
+                                LOST
+                            </span>
+
+                        {% else %}
+
+                            <span class="item-type found-badge">
+                                FOUND
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- ITEM INFORMATION -->
+                    <div class="item-content">
+
+                        <h3>{{ item.item_name }}</h3>
+
+                        <p class="item-category">
+                            {{ item.category.name }}
+                        </p>
+
+                        <p class="item-description">
+                            {{ item.description|truncatechars:100 }}
+                        </p>
+
+
+                        <div class="item-details">
+
+                            <p>
+                                📍 {{ item.location }}
+                            </p>
+
+                            <p>
+                                🎨 Color: {{ item.color|default:"Not specified" }}
+                            </p>
+
+                            <p>
+                                👤 Reported by: {{ item.reported_by.username }}
+                            </p>
+
+                        </div>
+
+
+                        <p class="item-date">
+                            Reported on {{ item.created_at|date:"d M Y" }}
+                        </p>
+
+                        <span class="view-details">
+                            View Details →
+                        </span>
+
+                    </div>
+
+                </a>
+
+            {% empty %}
+
+                <div class="empty-state">
+
+                    <div class="empty-icon">🔍</div>
+
+                    <h2>No Items Found</h2>
+
+                    <p>
+                        We couldn't find any items matching your search.
+                        Try another keyword or select a different filter.
+                    </p>
+
+                    <a href="{% url 'item_list' %}">
+                        View All Items
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+    </div>
+
+</main>
+
+{% endblock %}

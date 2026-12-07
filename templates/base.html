@@ -1,0 +1,401 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}CampusFind | Lost & Found{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            color: #172554;
+            background: #ffffff;
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        header {
+            width: 100%;
+            background: #ffffff;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+        }
+
+        .navbar {
+            min-height: 78px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 28px;
+            font-weight: 800;
+            color: #172554;
+            letter-spacing: -1px;
+        }
+
+        .logo span {
+            color: #315eea;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: #526078;
+            font-size: 15px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #315eea;
+        }
+
+        .nav-links .signup-btn {
+            background: #315eea;
+            color: white;
+            padding: 12px 26px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(49,94,234,0.2);
+        }
+
+        .nav-links .signup-btn:hover {
+            background: #2048c5;
+            color: white;
+        }
+
+        .nav-links .logout-link {
+            color: #dc2626;
+        }
+
+        .menu-toggle {
+            display: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #172554;
+            border: none;
+            background: none;
+        }
+
+        footer {
+            background: #101d3b;
+            color: white;
+            padding: 55px 0 20px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 50px;
+            padding-bottom: 40px;
+        }
+
+        .footer-logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 27px;
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+
+        .footer-logo span {
+            color: #7294ff;
+        }
+
+        .footer-description {
+            color: #aab7d0;
+            max-width: 400px;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .footer-column h3 {
+            font-size: 17px;
+            margin-bottom: 18px;
+        }
+
+        .footer-column a {
+            display: block;
+            color: #aab7d0;
+            font-size: 14px;
+            margin-bottom: 12px;
+            transition: 0.3s;
+        }
+
+        .footer-column a:hover {
+            color: white;
+        }
+
+        .copyright {
+            border-top: 1px solid #293858;
+            padding-top: 20px;
+            text-align: center;
+            color: #aab7d0;
+            font-size: 13px;
+        }
+
+        @media (max-width: 900px) {
+            .footer-content {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .nav-links {
+                gap: 18px;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .navbar {
+                min-height: 70px;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 70px;
+                left: 0;
+                width: 100%;
+                background: white;
+                flex-direction: column;
+                align-items: center;
+                gap: 22px;
+                padding: 25px 0;
+                box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+
+        {% block extra_css %}
+        {% endblock %}
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <header>
+        <div class="container navbar">
+
+            <a href="
+                {% if user.is_authenticated %}
+                    {% if user.role == 'student' %}
+                        {% url 'student_dashboard' %}
+                    {% elif user.role == 'staff' %}
+                        {% url 'staff_dashboard' %}
+                    {% elif user.role == 'college_admin' %}
+                        {% url 'admin_dashboard' %}
+                    {% else %}
+                        {% url 'home' %}
+                    {% endif %}
+                {% else %}
+                    {% url 'home' %}
+                {% endif %}
+            " class="logo">
+                Campus<span>Find.</span>
+            </a>
+
+            <button
+                type="button"
+                class="menu-toggle"
+                onclick="toggleMenu()"
+                aria-label="Toggle navigation"
+                aria-expanded="false"
+                id="menuToggle">
+                ☰
+            </button>
+
+            <nav class="nav-links" id="navLinks">
+
+                {% if not user.is_authenticated %}
+
+                    <a href="{% url 'home' %}">Home</a>
+                    <a href="{% url 'home' %}#about">About</a>
+                    <a href="{% url 'login' %}">Login</a>
+                    <a href="{% url 'register' %}" class="signup-btn">Sign Up</a>
+
+                {% elif user.role == 'student' %}
+
+                    <a href="{% url 'student_dashboard' %}">Dashboard</a>
+                    <a href="{% url 'item_list' %}">Browse Items</a>
+                    <a href="{% url 'report_lost' %}">Report Lost</a>
+                    <a href="{% url 'report_found' %}">Report Found</a>
+                    <a href="{% url 'my_claims' %}">Claims Received</a>
+                    <a href="{% url 'my_submitted_claims' %}">My Claims</a>
+                    <a href="{% url 'logout' %}" class="logout-link">Logout</a>
+
+                {% elif user.role == 'staff' %}
+
+                    <a href="{% url 'staff_dashboard' %}">Dashboard</a>
+                    <a href="{% url 'item_list' %}">Browse Items</a>
+                    <a href="{% url 'logout' %}" class="logout-link">Logout</a>
+
+                {% elif user.role == 'college_admin' %}
+
+                    <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+                    <a href="{% url 'user_management' %}">Manage Users</a>
+                    <a href="{% url 'admin_item_management' %}">Manage Items</a>
+                    <a href="{% url 'admin_claim_management' %}">Manage Claims</a>
+                    <a href="{% url 'logout' %}" class="logout-link">Logout</a>
+
+                {% endif %}
+
+            </nav>
+        </div>
+    </header>
+
+    <!-- PAGE CONTENT -->
+    {% block content %}
+    {% endblock %}
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+
+            <div class="footer-content">
+
+                <div>
+                    <div class="footer-logo">
+                        Campus<span>Find.</span>
+                    </div>
+
+                    <p class="footer-description">
+                        Helping students, teachers, and staff reconnect
+                        with their lost belongings. Together, let's
+                        create a more helpful campus community.
+                    </p>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Quick Links</h3>
+
+                    {% if not user.is_authenticated %}
+
+                        <a href="{% url 'home' %}">Home</a>
+                        <a href="{% url 'home' %}#about">About</a>
+                        <a href="{% url 'login' %}">Login</a>
+                        <a href="{% url 'register' %}">Sign Up</a>
+
+                    {% elif user.role == 'student' %}
+
+                        <a href="{% url 'student_dashboard' %}">Dashboard</a>
+                        <a href="{% url 'item_list' %}">Browse Items</a>
+                        <a href="{% url 'my_claims' %}">Claims Received</a>
+                        <a href="{% url 'my_submitted_claims' %}">My Submitted Claims</a>
+
+                    {% elif user.role == 'staff' %}
+
+                        <a href="{% url 'staff_dashboard' %}">Dashboard</a>
+                        <a href="{% url 'item_list' %}">Browse Items</a>
+
+                    {% elif user.role == 'college_admin' %}
+
+                        <a href="{% url 'admin_dashboard' %}">Dashboard</a>
+                        <a href="{% url 'user_management' %}">Manage Users</a>
+                        <a href="{% url 'admin_item_management' %}">Manage Items</a>
+                        <a href="{% url 'admin_claim_management' %}">Manage Claims</a>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="footer-column">
+                    <h3>Our Platform</h3>
+
+                    {% if user.is_authenticated %}
+
+                        {% if user.role == 'student' %}
+                            <a href="{% url 'report_lost' %}">Report Lost Item</a>
+                            <a href="{% url 'report_found' %}">Report Found Item</a>
+                        {% elif user.role == 'staff' %}
+                            <a href="{% url 'item_list' %}">View Reports</a>
+                        {% elif user.role == 'college_admin' %}
+                            <a href="{% url 'admin_item_management' %}">Manage Items</a>
+                            <a href="{% url 'user_management' %}">Manage Users</a>
+                            <a href="{% url 'admin_claim_management' %}">Manage Claims</a>
+                        {% endif %}
+
+                    {% else %}
+
+                        <a href="{% url 'login' %}">Report Lost Item</a>
+                        <a href="{% url 'login' %}">Report Found Item</a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <div class="copyright">
+                © 2026 CampusFind. All Rights Reserved.
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        function toggleMenu() {
+            const navLinks = document.getElementById("navLinks");
+            const menuToggle = document.getElementById("menuToggle");
+
+            navLinks.classList.toggle("active");
+
+            const isOpen = navLinks.classList.contains("active");
+
+            menuToggle.setAttribute("aria-expanded", isOpen);
+        }
+
+        document.querySelectorAll("#navLinks a").forEach(function(link) {
+            link.addEventListener("click", function() {
+                document.getElementById("navLinks").classList.remove("active");
+                document.getElementById("menuToggle").setAttribute("aria-expanded", "false");
+            });
+        });
+    </script>
+
+    {% block extra_js %}
+    {% endblock %}
+
+</body>
+</html>

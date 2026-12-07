@@ -1,0 +1,187 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Edit Item | CampusFind{% endblock %}
+
+{% block extra_css %}
+<style>
+    .edit-container {
+        width: 90%;
+        max-width: 750px;
+        margin: 45px auto;
+    }
+
+    .edit-card {
+        background: white;
+        padding: 30px;
+        border: 1px solid #e2e8f0;
+        border-radius: 13px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+
+    .edit-card h1 {
+        font-family: 'Outfit', sans-serif;
+        font-size: 28px;
+        color: #172554;
+        margin-bottom: 8px;
+    }
+
+    .edit-card p {
+        color: #64748b;
+        margin-bottom: 25px;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 7px;
+        color: #334155;
+        font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        font-family: inherit;
+        font-size: 14px;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #315eea;
+    }
+
+    .current-image {
+        width: 150px;
+        height: 130px;
+        object-fit: contain;
+        background: #f1f5f9;
+        border-radius: 8px;
+        display: block;
+        margin-bottom: 12px;
+    }
+
+    .help-text {
+        font-size: 13px;
+        color: #64748b;
+        margin-top: 5px;
+    }
+
+    .errorlist {
+        color: #dc2626;
+        font-size: 13px;
+        list-style: none;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 12px;
+        margin-top: 25px;
+    }
+
+    .btn {
+        padding: 12px 22px;
+        border: none;
+        border-radius: 7px;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: inherit;
+        text-decoration: none;
+        text-align: center;
+    }
+
+    .save-btn {
+        background: #315eea;
+        color: white;
+    }
+
+    .cancel-btn {
+        background: #e2e8f0;
+        color: #334155;
+    }
+
+    @media (max-width: 550px) {
+        .edit-card {
+            padding: 20px;
+        }
+
+        .button-group {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="edit-container">
+
+    <div class="edit-card">
+
+        <h1>Edit Item</h1>
+
+        <p>Update the details of "{{ item.item_name }}".</p>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            {% for field in form %}
+
+                <div class="form-group">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {% if field.name == 'item_image' and item.item_image %}
+
+                        <img
+                            src="{{ item.item_image.url }}"
+                            class="current-image"
+                            alt="Current item image">
+
+                    {% endif %}
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <div class="help-text">{{ field.help_text }}</div>
+                    {% endif %}
+
+                    {{ field.errors }}
+
+                </div>
+
+            {% endfor %}
+
+            <div class="button-group">
+
+                <button type="submit" class="btn save-btn">
+                    Save Changes
+                </button>
+
+                <a
+                    href="{% url 'admin_item_management' %}"
+                    class="btn cancel-btn">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

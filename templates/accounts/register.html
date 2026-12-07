@@ -1,0 +1,371 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Sign Up | CampusFind{% endblock %}
+
+{% block extra_css %}
+<style>
+/* FULL-WIDTH REGISTRATION SECTION */
+.register-page {
+    width: 100%;
+    min-height: calc(100vh - 90px);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 50px 20px;
+    background: #f3f6ff;
+    color: #17264f;
+}
+
+/* CENTERED FORM CARD */
+.register-container {
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+
+    background: #ffffff;
+    padding: 40px;
+
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(29, 53, 110, 0.09);
+}
+
+/* HEADING */
+.form-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.form-heading h1 {
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.form-heading h1 span {
+    color: #3560f5;
+}
+
+.form-heading p {
+    color: #78849b;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* FORM GROUPS */
+.register-page .form-group {
+    margin-bottom: 19px;
+}
+
+.register-page .form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 650;
+    margin-bottom: 8px;
+    color: #17264f;
+}
+
+/* INPUTS AND SELECT */
+.register-page .form-group input,
+.register-page .form-group select {
+    width: 100%;
+    height: 49px;
+
+    padding: 0 14px;
+
+    border: 1px solid #dce3f1;
+    border-radius: 9px;
+
+    outline: none;
+    font-size: 14px;
+
+    color: #17264f;
+    background: #fbfcff;
+}
+
+.register-page .form-group input:focus,
+.register-page .form-group select:focus {
+    border-color: #3560f5;
+    box-shadow: 0 0 0 3px rgba(53, 96, 245, 0.10);
+}
+
+/* FIRST NAME AND LAST NAME */
+.name-row {
+    display: flex;
+    gap: 15px;
+}
+
+.name-row .form-group {
+    flex: 1;
+    min-width: 0;
+}
+
+/* BUTTON */
+.submit-btn {
+    width: 100%;
+    height: 52px;
+
+    border: none;
+    border-radius: 10px;
+
+    background: #3560f5;
+    color: white;
+
+    font-size: 17px;
+    font-weight: 700;
+
+    cursor: pointer;
+    margin-top: 8px;
+
+    transition: 0.3s;
+}
+
+.submit-btn:hover {
+    background: #2449d8;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(53, 96, 245, 0.25);
+}
+
+/* LOGIN LINK */
+.login-link {
+    text-align: center;
+    margin-top: 23px;
+
+    font-size: 14px;
+    color: #78849b;
+}
+
+.login-link a {
+    color: #3560f5;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.login-link a:hover {
+    text-decoration: underline;
+}
+
+/* FORM ERRORS */
+.error-message {
+    color: #dc2626;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.error-message ul {
+    list-style: none;
+    padding: 0;
+}
+
+.error-box {
+    background: #fef2f2;
+    color: #dc2626;
+
+    padding: 12px;
+    border-radius: 8px;
+
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+/* TABLET AND MOBILE */
+@media (max-width: 600px) {
+    .register-page {
+        padding: 30px 15px;
+    }
+
+    .register-container {
+        padding: 28px 20px;
+    }
+
+    .form-heading h1 {
+        font-size: 27px;
+    }
+}
+
+@media (max-width: 380px) {
+    .name-row {
+        flex-direction: column;
+        gap: 0;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<main class="register-page">
+
+    <div class="register-container">
+
+        <div class="form-heading">
+            <h1>Create Your <span>Account</span></h1>
+            <p>Join CampusFind and reconnect with your belongings.</p>
+        </div>
+
+        <form id="registerForm" method="POST">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="error-box">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <!-- FIRST NAME AND LAST NAME -->
+            <div class="name-row">
+
+                <div class="form-group">
+                    <label for="first_name">First Name</label>
+
+                    <input
+                        type="text"
+                        id="first_name"
+                        name="first_name"
+                        placeholder="Enter first name"
+                        value="{{ form.first_name.value|default:'' }}"
+                        required
+                    >
+
+                    <div class="error-message">
+                        {{ form.first_name.errors }}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="last_name">Last Name</label>
+
+                    <input
+                        type="text"
+                        id="last_name"
+                        name="last_name"
+                        placeholder="Enter last name"
+                        value="{{ form.last_name.value|default:'' }}"
+                        required
+                    >
+
+                    <div class="error-message">
+                        {{ form.last_name.errors }}
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- EMAIL -->
+            <div class="form-group">
+                <label for="email">Email Address</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    value="{{ form.email.value|default:'' }}"
+                    required
+                >
+
+                <div class="error-message">
+                    {{ form.email.errors }}
+                </div>
+            </div>
+
+            <!-- ROLE -->
+            <div class="form-group">
+                <label for="role">Select Role</label>
+
+                <select id="role" name="role" required>
+
+                    <option value="" disabled
+                    {% if not form.role.value %}selected{% endif %}>
+                        Select your role
+                    </option>
+
+                    <option value="student"
+                    {% if form.role.value == 'student' %}selected{% endif %}>
+                        Student
+                    </option>
+
+                    <option value="staff"
+                    {% if form.role.value == 'staff' %}selected{% endif %}>
+                        Staff
+                    </option>
+
+                </select>
+
+                <div class="error-message">
+                    {{ form.role.errors }}
+                </div>
+            </div>
+
+            <!-- USERNAME -->
+            <div class="form-group">
+                <label for="username">Username</label>
+
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Choose a username"
+                    value="{{ form.username.value|default:'' }}"
+                    required
+                >
+
+                <div class="error-message">
+                    {{ form.username.errors }}
+                </div>
+            </div>
+
+            <!-- PASSWORD -->
+            <div class="form-group">
+                <label for="password">Password</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password1"
+                    placeholder="Create a password"
+                    required
+                >
+
+                <div class="error-message">
+                    {{ form.password1.errors }}
+                </div>
+            </div>
+
+            <!-- CONFIRM PASSWORD -->
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    name="password2"
+                    placeholder="Confirm your password"
+                    required
+                >
+
+                <div class="error-message">
+                    {{ form.password2.errors }}
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                Create Account →
+            </button>
+
+        </form>
+
+        <div class="login-link">
+            Already have an account?
+            <a href="{% url 'login' %}">Login</a>
+        </div>
+
+    </div>
+
+</main>
+
+{% endblock %}

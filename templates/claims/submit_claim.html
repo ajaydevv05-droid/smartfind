@@ -1,0 +1,121 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Submit Claim | CampusFind{% endblock %}
+
+{% block extra_css %}
+<style>
+    .claim-container {
+        max-width: 650px;
+        margin: 55px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 14px;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+    }
+
+    .claim-container h2 {
+        color: #1e293b;
+        margin-bottom: 10px;
+    }
+
+    .item-info {
+        background: #f1f5f9;
+        padding: 18px;
+        border-radius: 10px;
+        margin: 22px 0;
+    }
+
+    .claim-container label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .claim-container textarea {
+        width: 100%;
+        min-height: 130px;
+        padding: 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        resize: vertical;
+        font: inherit;
+        box-sizing: border-box;
+    }
+
+    .claim-container textarea:focus {
+        outline: none;
+        border-color: #315eea;
+    }
+
+    .claim-btn {
+        display: inline-block;
+        background: #315eea;
+        color: white;
+        padding: 12px 22px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        margin-top: 18px;
+    }
+
+    .claim-btn:hover {
+        background: #2449c5;
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-left: 12px;
+        color: #475569;
+        text-decoration: none;
+    }
+
+    .claim-messages {
+        color: #dc2626;
+        margin: 12px 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="claim-container">
+
+    <h2>Submit Claim Request</h2>
+    <p>Provide details to help verify that this item belongs to you.</p>
+
+    <div class="item-info">
+        <strong>Item:</strong> {{ item.item_name }}<br>
+        <strong>Category:</strong> {{ item.category.name }}<br>
+        <strong>Location:</strong> {{ item.location }}
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p class="claim-messages">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label for="reason">Why are you claiming this item?</label>
+
+        <textarea
+            name="reason"
+            id="reason"
+            placeholder="Describe the item, its unique features, or any details that prove ownership..."
+            required
+        ></textarea>
+
+        <button type="submit" class="claim-btn">
+            Submit Claim
+        </button>
+
+        <a href="{% url 'item_detail' item.id %}" class="back-link">
+            Cancel
+        </a>
+    </form>
+
+</div>
+{% endblock %}

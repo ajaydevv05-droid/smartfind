@@ -1,0 +1,222 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard | CampusFind{% endblock %}
+
+{% block content %}
+<style>
+    .dashboard {
+        max-width: 1100px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+
+    .welcome {
+        background: #1e293b;
+        color: white;
+        padding: 30px;
+        border-radius: 14px;
+        margin-bottom: 25px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+    }
+
+    .welcome h2 {
+        margin-bottom: 8px;
+    }
+
+    .welcome p {
+        margin: 5px 0;
+    }
+
+    .profile-link {
+        display: inline-block;
+        padding: 10px 16px;
+        background: white;
+        color: #1e293b;
+        text-decoration: none;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: 0.3s;
+    }
+
+    .profile-link:hover {
+        background: #e2e8f0;
+    }
+
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 18px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 22px;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.07);
+    }
+
+    .stat-card h2 {
+        color: #315eea;
+        margin: 10px 0 0;
+        font-size: 28px;
+    }
+
+    .section {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.07);
+        margin-bottom: 20px;
+    }
+
+    .section p {
+        color: #64748b;
+        line-height: 1.6;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 10px 17px;
+        background: #315eea;
+        color: white;
+        text-decoration: none;
+        border-radius: 7px;
+        margin-top: 10px;
+    }
+
+    .btn:hover {
+        background: #244bc5;
+    }
+
+    @media(max-width: 600px) {
+        .dashboard {
+            margin: 20px auto;
+            padding: 14px;
+        }
+
+        .welcome {
+            padding: 22px;
+        }
+    }
+</style>
+
+<div class="dashboard">
+
+    <!-- WELCOME SECTION -->
+    <div class="welcome">
+
+        <div>
+            <h2>
+                Welcome, {{ request.user.first_name|default:request.user.username }}!
+            </h2>
+
+            <p>College Admin Dashboard</p>
+
+            <p>
+                Monitor users and lost-and-found activities across your college.
+            </p>
+        </div>
+
+        <a href="{% url 'profile' %}" class="profile-link">
+            View My Profile →
+        </a>
+
+    </div>
+
+
+    <!-- STATISTICS -->
+    <div class="stats">
+
+        <div class="stat-card">
+            <p>Total Users</p>
+            <h2>{{ total_users }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Students</p>
+            <h2>{{ total_students }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Staff Members</p>
+            <h2>{{ total_staff }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Reports</p>
+            <h2>{{ total_items }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Lost Items</p>
+            <h2>{{ lost_count }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Found Items</p>
+            <h2>{{ found_count }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Open Reports</p>
+            <h2>{{ open_count }}</h2>
+        </div>
+
+    </div>
+
+
+    <!-- USER MANAGEMENT -->
+    <div class="section">
+
+        <h3>User Management</h3>
+
+        <p>Manage registered student and staff accounts.</p>
+
+      <a href="{% url 'user_management' %}" class="btn">
+    Manage Users
+</a>
+
+    </div>
+
+
+    <!-- ITEM MANAGEMENT -->
+    <div class="section">
+
+        <h3>Item Management</h3>
+
+        <p>View and manage all lost and found reports.</p>
+
+        <a href="{% url 'item_list' %}" class="btn">
+            Browse Items
+        </a>
+
+    </div>
+
+
+    <!-- DJANGO ADMIN -->
+    <div class="section">
+
+        <h3>Django Administration</h3>
+
+        <p>
+            Access the administration panel to manage users,
+            categories, items and claims.
+        </p>
+
+        <a href="/admin/" class="btn">
+            Open Admin Panel
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

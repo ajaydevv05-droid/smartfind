@@ -1,0 +1,213 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Login | CampusFind{% endblock %}
+
+{% block extra_css %}
+<style>
+.login-page {
+    width: 100%;
+    min-height: calc(100vh - 90px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 45px 20px;
+    background: #f3f6ff;
+    color: #17264f;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 450px;
+    margin: 0 auto;
+    padding: 45px 40px;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(29,53,110,0.09);
+}
+
+.login-heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.login-heading h1 {
+    font-size: 34px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.login-heading h1 span {
+    color: #3560f5;
+}
+
+.login-heading p {
+    color: #78849b;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.login-page .form-group {
+    margin-bottom: 23px;
+}
+
+.login-page .form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 650;
+    margin-bottom: 9px;
+}
+
+.login-page .form-group input {
+    width: 100%;
+    height: 52px;
+    padding: 0 15px;
+    border: 1px solid #dce3f1;
+    border-radius: 9px;
+    outline: none;
+    font-size: 14px;
+    background: #fbfcff;
+    color: #17264f;
+}
+
+.login-page .form-group input:focus {
+    border-color: #3560f5;
+    box-shadow: 0 0 0 3px rgba(53,96,245,0.10);
+}
+
+.login-error {
+    color: #dc2626;
+    background: #fef2f2;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.login-btn {
+    width: 100%;
+    height: 53px;
+    border: none;
+    border-radius: 10px;
+    background: #3560f5;
+    color: white;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.login-btn:hover {
+    background: #2449d8;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(53,96,245,0.25);
+}
+
+.forgot-link {
+    text-align: right;
+    margin-top: -10px;
+    margin-bottom: 22px;
+    font-size: 13px;
+}
+
+.forgot-link a {
+    color: #3560f5;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.forgot-link a:hover {
+    text-decoration: underline;
+}
+
+.signup-link {
+    text-align: center;
+    margin-top: 27px;
+    color: #78849b;
+    font-size: 14px;
+}
+
+.signup-link a {
+    color: #3560f5;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.signup-link a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+    .login-container {
+        padding: 35px 23px;
+    }
+
+    .login-heading h1 {
+        font-size: 29px;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<main class="login-page">
+
+    <div class="login-container">
+
+        <div class="login-heading">
+            <h1>Welcome <span>Back!</span></h1>
+            <p>Login to your CampusFind account to continue.</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% if error %}
+                <div class="login-error">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Enter your username"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    required
+                >
+            </div>
+
+            <div class="forgot-link">
+                <a href="{% url 'forgot_password' %}">
+                    Forgot Password?
+                </a>
+            </div>
+
+            <button type="submit" class="login-btn">
+                Login →
+            </button>
+        </form>
+
+        <div class="signup-link">
+            Don't have an account?
+            <a href="{% url 'register' %}">Sign Up</a>
+        </div>
+
+    </div>
+
+</main>
+{% endblock %}

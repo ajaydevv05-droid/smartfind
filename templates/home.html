@@ -1,0 +1,544 @@
+
+{% extends 'base.html' %}
+
+{% block title %}CampusFind | Lost & Found{% endblock %}
+
+{% block extra_css %}
+<style>
+.hero {
+    min-height: 620px;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(120deg, #f0f5ff, #ffffff);
+    overflow: hidden;
+}
+
+.hero-content {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: center;
+    gap: 55px;
+    padding: 75px 0;
+}
+
+.hero-text {
+    max-width: 600px;
+}
+
+.tag {
+    display: inline-block;
+    background: #e3ebff;
+    color: #315eea;
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 22px;
+}
+
+.hero h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 54px;
+    line-height: 1.15;
+    font-weight: 800;
+    color: #14234a;
+    margin-bottom: 22px;
+}
+
+.hero h1 span {
+    color: #315eea;
+}
+
+.hero p {
+    font-size: 17px;
+    color: #64748b;
+    line-height: 1.8;
+    margin-bottom: 32px;
+}
+
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 14px 25px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    transition: 0.3s;
+    text-decoration: none;
+}
+
+.primary-btn {
+    background: #315eea;
+    color: white;
+    box-shadow: 0 6px 18px rgba(49,94,234,0.2);
+}
+
+.primary-btn:hover {
+    background: #2048c5;
+    transform: translateY(-3px);
+}
+
+.secondary-btn {
+    border: 1.5px solid #315eea;
+    color: #315eea;
+    background: white;
+}
+
+.secondary-btn:hover {
+    background: #315eea;
+    color: white;
+    transform: translateY(-3px);
+}
+
+.hero-image {
+    position: relative;
+}
+
+.hero-image img {
+    width: 100%;
+    height: 410px;
+    object-fit: cover;
+    border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(35,65,120,0.15);
+}
+
+.image-card {
+    position: absolute;
+    bottom: 25px;
+    left: -25px;
+    background: white;
+    padding: 16px 22px;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.image-card span {
+    color: #315eea;
+}
+
+/* COMMUNITY */
+.community {
+    padding: 30px 0;
+    background: #ffffff;
+    border-bottom: 1px solid #eef1f6;
+}
+
+.community-items {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+.community-item {
+    color: #64748b;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+.community-item span {
+    color: #315eea;
+    margin-right: 8px;
+}
+
+/* ABOUT */
+.about {
+    padding: 100px 0;
+}
+
+.section-heading {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto 55px;
+}
+
+.section-heading .small-title {
+    color: #315eea;
+    text-transform: uppercase;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.section-heading h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 39px;
+    color: #172554;
+    margin: 12px 0;
+}
+
+.section-heading p {
+    color: #64748b;
+    font-size: 16px;
+}
+
+.about-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 60px;
+}
+
+.about-image img {
+    width: 100%;
+    height: 350px;
+    object-fit: cover;
+    border-radius: 20px;
+}
+
+.about-text h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 30px;
+    margin-bottom: 18px;
+}
+
+.about-text p {
+    color: #64748b;
+    font-size: 16px;
+    margin-bottom: 18px;
+    line-height: 1.9;
+}
+
+.about-points {
+    margin-top: 25px;
+}
+
+.point {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    color: #334155;
+    font-weight: 600;
+}
+
+.check {
+    width: 27px;
+    height: 27px;
+    background: #e6edff;
+    color: #315eea;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+/* CTA */
+.cta {
+    padding: 75px 20px;
+    background: #315eea;
+    text-align: center;
+    color: white;
+}
+
+.cta h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 38px;
+    margin-bottom: 15px;
+}
+
+.cta p {
+    max-width: 650px;
+    margin: 0 auto 28px;
+    color: #e1eaff;
+    font-size: 16px;
+}
+
+.cta-btn {
+    display: inline-block;
+    background: white;
+    color: #315eea;
+    padding: 14px 30px;
+    border-radius: 8px;
+    font-weight: 800;
+    transition: 0.3s;
+    text-decoration: none;
+}
+
+.cta-btn:hover {
+    background: #e9efff;
+    transform: translateY(-3px);
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+    .hero-content {
+        grid-template-columns: 1fr;
+        gap: 40px;
+    }
+
+    .hero-text {
+        max-width: 100%;
+    }
+
+    .hero h1 {
+        font-size: 45px;
+    }
+
+    .hero-image {
+        max-width: 600px;
+    }
+
+    .about-content {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    .hero {
+        min-height: auto;
+    }
+
+    .hero-content {
+        padding: 60px 0;
+    }
+
+    .hero h1 {
+        font-size: 38px;
+    }
+
+    .hero p {
+        font-size: 15px;
+    }
+
+    .hero-image img {
+        height: 280px;
+    }
+
+    .image-card {
+        left: 10px;
+        bottom: 15px;
+    }
+
+    .section-heading h2 {
+        font-size: 31px;
+    }
+
+    .about {
+        padding: 70px 0;
+    }
+
+    .about-text h3 {
+        font-size: 26px;
+    }
+
+    .cta h2 {
+        font-size: 30px;
+    }
+
+    .community-items {
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- HERO SECTION -->
+<section class="hero" id="home">
+
+    <div class="container hero-content">
+
+        <div class="hero-text">
+
+            <span class="tag">
+                YOUR CAMPUS LOST & FOUND PLATFORM
+            </span>
+
+            <h1>
+                Lost Something on Campus?
+                <span>Let's Find It!</span>
+            </h1>
+
+            <p>
+                CampusFind makes it easier for students, teachers, and
+                staff to reconnect with their lost belongings.
+                Report lost or found items and help make your campus
+                a better-connected community.
+            </p>
+
+            <div class="hero-buttons">
+
+                {% if user.is_authenticated %}
+
+                    <a href="{% url 'student_dashboard' %}" class="btn primary-btn">
+                        Go to Dashboard →
+                    </a>
+
+                    <a href="{% url 'item_list' %}" class="btn secondary-btn">
+                        Browse Items
+                    </a>
+
+                {% else %}
+
+                    <a href="{% url 'login' %}" class="btn primary-btn">
+                        Login to Continue →
+                    </a>
+
+                    <a href="{% url 'register' %}" class="btn secondary-btn">
+                        Create Account
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <div class="hero-image">
+
+            <img
+                src="https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=900"
+                alt="College campus"
+            >
+
+            <div class="image-card">
+                <span>✓</span> Together, We Find What's Lost
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- COMMUNITY SECTION -->
+<section class="community">
+
+    <div class="container community-items">
+
+        <div class="community-item">
+            <span>✓</span> Student Friendly
+        </div>
+
+        <div class="community-item">
+            <span>✓</span> College Community
+        </div>
+
+        <div class="community-item">
+            <span>✓</span> Helping Together
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ABOUT SECTION -->
+<section class="about" id="about">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <span class="small-title">
+                ABOUT CAMPUSFIND
+            </span>
+
+            <h2>Making Lost & Found Simple</h2>
+
+            <p>
+                A smarter way to connect people and belongings
+                within your college campus.
+            </p>
+
+        </div>
+
+        <div class="about-content">
+
+            <div class="about-image">
+
+                <img
+                    src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=900"
+                    alt="Students in college"
+                >
+
+            </div>
+
+            <div class="about-text">
+
+                <h3>One Platform. A Connected Campus.</h3>
+
+                <p>
+                    CampusFind is a college-based lost and found
+                    platform designed to help students, teachers,
+                    and staff report lost belongings and share
+                    information about items they have found.
+                </p>
+
+                <p>
+                    Instead of depending only on notices or word
+                    of mouth, CampusFind provides a centralized
+                    platform where campus members can easily
+                    communicate and help each other recover
+                    their belongings.
+                </p>
+
+                <div class="about-points">
+
+                    <div class="point">
+                        <div class="check">✓</div>
+                        Easy lost and found reporting
+                    </div>
+
+                    <div class="point">
+                        <div class="check">✓</div>
+                        Connect with your college community
+                    </div>
+
+                    <div class="point">
+                        <div class="check">✓</div>
+                        Simple and user-friendly platform
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- CTA SECTION -->
+<section class="cta">
+
+    <h2>Let's Make Our Campus a Better Place!</h2>
+
+    <p>
+        Be a part of a helpful campus community.
+        Your small action can help someone find something important.
+    </p>
+
+    {% if user.is_authenticated %}
+
+        <a href="{% url 'item_list' %}" class="cta-btn">
+            Browse Items →
+        </a>
+
+    {% else %}
+
+        <a href="{% url 'register' %}" class="cta-btn">
+            Join CampusFind →
+        </a>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

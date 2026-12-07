@@ -1,0 +1,348 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ item.item_name }} | CampusFind{% endblock %}
+
+{% block extra_css %}
+<style>
+.detail-page {
+    min-height: 80vh;
+    background: #f5f8ff;
+    padding: 45px 20px;
+    color: #17264d;
+}
+
+.detail-container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+.detail-header {
+    margin-bottom: 25px;
+}
+
+.detail-header a {
+    color: #315df5;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.detail-card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+    background: white;
+    padding: 30px;
+    border-radius: 18px;
+    box-shadow: 0 5px 25px rgba(31,65,125,0.06);
+    border: 1px solid #edf0f7;
+}
+
+.image-section {
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+/* ITEM IMAGE */
+.detail-image,
+.no-image {
+    width: 100%;
+    height: 300px;
+    max-width: 420px;
+    border-radius: 13px;
+    object-fit: contain;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.no-image {
+    font-size: 75px;
+}
+
+.item-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.item-badge {
+    display: inline-block;
+    width: fit-content;
+    padding: 8px 15px;
+    border-radius: 25px;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 17px;
+}
+
+.lost {
+    background: #fff0e8;
+    color: #dc6426;
+}
+
+.found {
+    background: #e5f8ed;
+    color: #21854b;
+}
+
+.item-info h1 {
+    color: #17264d;
+    font-size: 27px;
+    margin-bottom: 14px;
+    font-weight: 800;
+}
+
+.item-description {
+    color: #8290a9;
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 22px;
+}
+
+.info-list {
+    border-top: 1px solid #edf0f7;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid #edf0f7;
+    font-size: 13px;
+}
+
+.info-row strong {
+    color: #64748b;
+    font-weight: 700;
+}
+
+.info-row span {
+    color: #17264d;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.claim-btn {
+    display: inline-block;
+    width: fit-content;
+    margin-top: 25px;
+    padding: 13px 24px;
+    background: #16a34a;
+    color: white;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    transition: 0.3s;
+}
+
+.claim-btn:hover {
+    background: #15803d;
+    transform: translateY(-2px);
+}
+
+.claim-status {
+    margin-top: 22px;
+    padding: 14px 16px;
+    border-radius: 9px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.pending-message {
+    background: #fff7df;
+    color: #946200;
+}
+
+.approved-message {
+    background: #e5f8ed;
+    color: #21854b;
+}
+
+.rejected-message {
+    background: #fff0e8;
+    color: #c05621;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 25px;
+    color: #315df5;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+/* RESPONSIVE */
+@media (max-width: 750px) {
+    .detail-page {
+        padding: 25px 14px;
+    }
+
+    .detail-card {
+        grid-template-columns: 1fr;
+        padding: 18px;
+        gap: 25px;
+    }
+
+    .detail-image,
+    .no-image {
+        height: 230px;
+        max-width: 100%;
+    }
+
+    .item-info h1 {
+        font-size: 23px;
+    }
+
+    .info-row {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .info-row span {
+        text-align: left;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<main class="detail-page">
+
+    <div class="detail-container">
+
+        <div class="detail-header">
+            <a href="{% url 'item_list' %}">← Back to Items</a>
+        </div>
+
+        <div class="detail-card">
+
+            <!-- ITEM IMAGE -->
+            <div class="image-section">
+
+                {% if item.item_image %}
+                    <img
+                        src="{{ item.item_image.url }}"
+                        alt="{{ item.item_name }}"
+                        class="detail-image"
+                    >
+                {% else %}
+                    <div class="no-image">📦</div>
+                {% endif %}
+
+            </div>
+
+
+            <!-- ITEM INFORMATION -->
+            <div class="item-info">
+
+                {% if item.item_type == 'lost' %}
+                    <span class="item-badge lost">LOST ITEM</span>
+                {% else %}
+                    <span class="item-badge found">FOUND ITEM</span>
+                {% endif %}
+
+                <h1>{{ item.item_name }}</h1>
+
+                <p class="item-description">
+                    {{ item.description }}
+                </p>
+
+
+                <!-- ITEM DETAILS -->
+                <div class="info-list">
+
+                    <div class="info-row">
+                        <strong>Category</strong>
+                        <span>{{ item.category.name }}</span>
+                    </div>
+
+                    <div class="info-row">
+                        <strong>Location</strong>
+                        <span>{{ item.location }}</span>
+                    </div>
+
+                    <div class="info-row">
+                        <strong>Color</strong>
+                        <span>{{ item.color|default:"Not specified" }}</span>
+                    </div>
+
+                    <div class="info-row">
+                        <strong>Item Date</strong>
+                        <span>{{ item.item_date|date:"d M Y" }}</span>
+                    </div>
+
+                    <div class="info-row">
+                        <strong>Reported By</strong>
+                        <span>{{ item.reported_by.username }}</span>
+                    </div>
+
+                    <div class="info-row">
+                        <strong>Reported On</strong>
+                        <span>{{ item.created_at|date:"d M Y" }}</span>
+                    </div>
+
+                    <div class="info-row">
+                        <strong>Status</strong>
+                        <span>{{ item.get_status_display }}</span>
+                    </div>
+
+                </div>
+
+
+                <!-- CLAIM SECTION -->
+                {% if can_claim %}
+
+                    <a
+                        href="{% url 'submit_claim' item.id %}"
+                        class="claim-btn"
+                    >
+                        Claim This Item
+                    </a>
+
+                {% elif existing_claim and existing_claim.status == 'pending' %}
+
+                    <div class="claim-status pending-message">
+                        Your claim request is pending approval.
+                    </div>
+
+                {% elif existing_claim and existing_claim.status == 'approved' %}
+
+                    <div class="claim-status approved-message">
+                        Your claim has been approved!
+                    </div>
+
+                {% elif existing_claim and existing_claim.status == 'rejected' %}
+
+                    <div class="claim-status rejected-message">
+                        Your previous claim was rejected.
+                    </div>
+
+                {% endif %}
+
+
+                <a href="{% url 'item_list' %}" class="back-link">
+                    ← Back to All Items
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+{% endblock %}

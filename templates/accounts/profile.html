@@ -1,0 +1,165 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Profile | CampusFind{% endblock %}
+
+{% block extra_css %}
+<style>
+.profile-page {
+    min-height: 75vh;
+    background: #f5f8ff;
+    padding: 50px 20px;
+    color: #17264d;
+}
+
+.profile-container {
+    max-width: 750px;
+    margin: auto;
+}
+
+.profile-card {
+    background: white;
+    padding: 35px;
+    border-radius: 16px;
+    box-shadow: 0 5px 25px rgba(31,65,125,0.06);
+}
+
+.profile-heading {
+    margin-bottom: 28px;
+}
+
+.profile-heading h1 {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.profile-heading p {
+    color: #8290a9;
+    font-size: 14px;
+}
+
+.profile-avatar {
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    background: #e4ebff;
+    color: #315df5;
+    display: grid;
+    place-items: center;
+    font-size: 32px;
+    font-weight: 800;
+    margin-bottom: 25px;
+}
+
+.profile-field {
+    padding: 17px 0;
+    border-bottom: 1px solid #edf0f7;
+}
+
+.profile-field label {
+    display: block;
+    color: #8290a9;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.profile-field p {
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.profile-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+}
+
+.profile-actions a {
+    text-decoration: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.edit-btn {
+    background: #315df5;
+    color: white;
+}
+
+.back-btn {
+    background: #edf2ff;
+    color: #315df5;
+}
+
+@media(max-width: 500px) {
+    .profile-card {
+        padding: 22px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<main class="profile-page">
+
+    <div class="profile-container">
+
+        <div class="profile-card">
+
+            <div class="profile-heading">
+                <h1>My Profile</h1>
+                <p>View your CampusFind account information.</p>
+            </div>
+
+            <div class="profile-avatar">
+                {{ request.user.first_name|default:request.user.username|slice:":1"|upper }}
+            </div>
+
+            <div class="profile-field">
+                <label>Username</label>
+                <p>{{ request.user.username }}</p>
+            </div>
+
+            <div class="profile-field">
+                <label>First Name</label>
+                <p>{{ request.user.first_name|default:"Not provided" }}</p>
+            </div>
+
+            <div class="profile-field">
+                <label>Last Name</label>
+                <p>{{ request.user.last_name|default:"Not provided" }}</p>
+            </div>
+
+            <div class="profile-field">
+                <label>Email Address</label>
+                <p>{{ request.user.email }}</p>
+            </div>
+
+            <div class="profile-field">
+                <label>Account Role</label>
+                <p>{{ request.user.get_role_display }}</p>
+            </div>
+
+            <div class="profile-actions">
+
+                <a href="{% url 'edit_profile' %}" class="edit-btn">
+                    Edit Profile →
+                </a>
+
+                <a href="{% url 'student_dashboard' %}" class="back-btn">
+                    Back to Dashboard
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+{% endblock %}

@@ -1,0 +1,368 @@
+
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title }} | CampusFind{% endblock %}
+
+{% block extra_css %}
+<style>
+.report-page {
+    background: #f5f8ff;
+    min-height: 80vh;
+    padding: 45px 20px;
+}
+
+.report-container {
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.report-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.report-heading h1 {
+    font-size: 30px;
+    color: #17264d;
+    margin-bottom: 10px;
+}
+
+.report-heading p {
+    color: #7886a0;
+    font-size: 14px;
+}
+
+.report-card {
+    background: white;
+    padding: 35px;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(30, 60, 120, 0.07);
+}
+
+.report-form p {
+    margin-bottom: 20px;
+}
+
+.report-form label {
+    display: block;
+    color: #273653;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.report-form input,
+.report-form select,
+.report-form textarea {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #dfe5f0;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    background: #fff;
+    box-sizing: border-box;
+}
+
+.report-form input:focus,
+.report-form select:focus,
+.report-form textarea:focus {
+    border-color: #315df5;
+    box-shadow: 0 0 0 3px rgba(49, 93, 245, 0.08);
+}
+
+.report-form textarea {
+    resize: vertical;
+}
+
+.field-errors {
+    color: #dc2626;
+    font-size: 12px;
+    margin-top: 6px;
+}
+
+.image-upload-section {
+    display: block;
+    margin-bottom: 22px;
+}
+
+.upload-buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.upload-btn {
+    flex: 1;
+    min-width: 150px;
+    padding: 14px;
+    text-align: center;
+    background: #315df5;
+    color: white !important;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 !important;
+}
+
+.upload-btn.gallery {
+    background: #17264d;
+}
+
+.upload-btn:hover {
+    opacity: 0.9;
+}
+
+.image-preview {
+    display: none;
+    margin-top: 18px;
+    max-width: 100%;
+    width: 220px;
+    max-height: 220px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid #dfe5f0;
+}
+
+.submit-report {
+    width: 100%;
+    padding: 14px;
+    background: #315df5;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: 0.3s;
+}
+
+.submit-report:hover {
+    background: #2149d8;
+}
+
+.back-link {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+    color: #315df5;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+@media (max-width: 600px) {
+    .report-card {
+        padding: 22px;
+    }
+
+    .report-heading h1 {
+        font-size: 25px;
+    }
+
+    .upload-buttons {
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<div class="report-page">
+    <div class="report-container">
+
+        <div class="report-heading">
+            <h1>{{ page_title }}</h1>
+            <p>
+                Provide the item details below to help our campus
+                community identify it.
+            </p>
+        </div>
+
+        <div class="report-card">
+
+            <form method="POST"
+                  enctype="multipart/form-data"
+                  class="report-form">
+
+                {% csrf_token %}
+
+                {% for field in form %}
+
+                    {% if field.name == 'item_image' %}
+
+                        <div class="image-upload-section">
+
+                            <label>
+                                Item Photo
+                                {% if page_title == 'Report Found Item' %}
+                                    (Required)
+                                {% else %}
+                                    (Optional)
+                                {% endif %}
+                            </label>
+
+                            <div class="upload-buttons">
+
+                                <label for="cameraInput"
+                                       class="upload-btn">
+                                    📸 Take Photo
+                                </label>
+
+                                <label for="galleryInput"
+                                       class="upload-btn gallery">
+                                    🖼️ Choose from Gallery
+                                </label>
+
+                            </div>
+
+                            <input
+                                type="file"
+                                id="cameraInput"
+                                name="item_image"
+                                accept="image/*"
+                                capture="environment"
+                                hidden
+                            >
+
+                            <input
+                                type="file"
+                                id="galleryInput"
+                                name="item_image"
+                                accept="image/*"
+                                hidden
+                            >
+
+                            <img
+                                id="imagePreview"
+                                class="image-preview"
+                                alt="Selected item preview"
+                            >
+
+                            {% for error in field.errors %}
+                                <div class="field-errors">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+
+                        </div>
+
+                    {% else %}
+
+                        <p>
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+
+                            {% for error in field.errors %}
+                                <div class="field-errors">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+                        </p>
+
+                    {% endif %}
+
+                {% endfor %}
+
+                {% if form.non_field_errors %}
+                    <div class="field-errors">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <button type="submit" class="submit-report">
+                    {{ button_text }}
+                </button>
+
+            </form>
+
+            <a href="{% url 'student_dashboard' %}" class="back-link">
+                ← Back to Dashboard
+            </a>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+const cameraInput = document.getElementById('cameraInput');
+const galleryInput = document.getElementById('galleryInput');
+const preview = document.getElementById('imagePreview');
+
+let currentPreviewURL = null;
+
+function showPreview(input) {
+
+    if (!input.files || !input.files[0]) {
+        return;
+    }
+
+    const file = input.files[0];
+
+    if (!file.type.startsWith('image/')) {
+        alert('Please select an image file.');
+        input.value = '';
+        return;
+    }
+
+    if (input === cameraInput) {
+        galleryInput.value = '';
+    } else {
+        cameraInput.value = '';
+    }
+
+    if (currentPreviewURL) {
+        URL.revokeObjectURL(currentPreviewURL);
+    }
+
+    currentPreviewURL = URL.createObjectURL(file);
+
+    preview.src = currentPreviewURL;
+    preview.style.display = 'block';
+}
+
+if (cameraInput && galleryInput && preview) {
+
+    cameraInput.addEventListener('change', function () {
+        showPreview(this);
+    });
+
+    galleryInput.addEventListener('change', function () {
+        showPreview(this);
+    });
+}
+
+// Client-side validation for Found reports
+const reportForm = document.querySelector('.report-form');
+
+if (reportForm) {
+    reportForm.addEventListener('submit', function(event) {
+
+        const isFoundReport =
+            document.querySelector('.report-heading h1')
+                ?.textContent.trim() === 'Report Found Item';
+
+        const hasPhoto =
+            (cameraInput && cameraInput.files.length > 0) ||
+            (galleryInput && galleryInput.files.length > 0);
+
+        if (isFoundReport && !hasPhoto) {
+            event.preventDefault();
+            alert('Please upload a photo of the found item.');
+        }
+    });
+}
+</script>
+{% endblock %}

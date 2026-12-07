@@ -1,0 +1,324 @@
+
+{% extends 'base.html' %}
+
+{% block title %}User Management | CampusFind{% endblock %}
+
+{% block content %}
+
+<style>
+    .user-container {
+        max-width: 1150px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+
+    .user-header {
+        background: #1e293b;
+        color: white;
+        padding: 28px;
+        border-radius: 14px;
+        margin-bottom: 25px;
+    }
+
+    .user-header h2 {
+        margin-bottom: 8px;
+    }
+
+    .user-header p {
+        color: #cbd5e1;
+        margin: 0;
+    }
+
+    .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .stat-card, .users-box {
+        background: white;
+        padding: 22px;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(0,0,0,.07);
+    }
+
+    .stat-card h2 {
+        color: #315eea;
+        margin-top: 10px;
+    }
+
+    .filters {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 20px 0;
+    }
+
+    .filters input, .filters select {
+        padding: 11px;
+        border: 1px solid #dbe2ea;
+        border-radius: 7px;
+        min-width: 150px;
+    }
+
+    .search-btn, .reset-btn {
+        padding: 11px 17px;
+        border: none;
+        border-radius: 7px;
+        text-decoration: none;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .search-btn {
+        background: #315eea;
+        color: white;
+    }
+
+    .reset-btn {
+        background: #e2e8f0;
+        color: #1e293b;
+    }
+
+    .table-wrapper {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+        min-width: 700px;
+    }
+
+    th, td {
+        padding: 14px;
+        text-align: left;
+        border-bottom: 1px solid #eee;
+    }
+
+    th {
+        background: #f5f7fa;
+        color: #334155;
+    }
+
+    .role {
+        background: #eaf0ff;
+        color: #315eea;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+    }
+
+    .active {
+        color: #15803d;
+        font-weight: 700;
+    }
+
+    .inactive {
+        color: #dc2626;
+        font-weight: 700;
+    }
+
+    .action-btn {
+        border: none;
+        padding: 8px 12px;
+        border-radius: 6px;
+        color: white;
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .deactivate-btn {
+        background: #dc2626;
+    }
+
+    .activate-btn {
+        background: #15803d;
+    }
+
+    .back-btn {
+        display: inline-block;
+        margin-bottom: 18px;
+        color: #315eea;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .empty {
+        text-align: center;
+        padding: 30px;
+        color: #64748b;
+    }
+
+    @media(max-width: 600px) {
+        .user-container {
+            padding: 14px;
+        }
+
+        .filters {
+            flex-direction: column;
+        }
+
+        .filters input, .filters select {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="user-container">
+
+    <a href="{% url 'admin_dashboard' %}" class="back-btn">
+        ← Back to Admin Dashboard
+    </a>
+
+    <div class="user-header">
+        <h2>User Management</h2>
+        <p>View and manage registered CampusFind students and staff.</p>
+    </div>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <p>Total Users</p>
+            <h2>{{ total_users }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Active Users</p>
+            <h2>{{ active_users }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Inactive Users</p>
+            <h2>{{ inactive_users }}</h2>
+        </div>
+
+    </div>
+
+    <div class="users-box">
+
+        <h3>Registered Users</h3>
+
+        <form method="GET" class="filters">
+
+            <input
+                type="text"
+                name="q"
+                placeholder="Search name, username or email"
+                value="{{ search_query }}"
+            >
+
+            <select name="role">
+                <option value="">All Roles</option>
+                <option value="student" {% if selected_role == 'student' %}selected{% endif %}>
+                    Student
+                </option>
+                <option value="staff" {% if selected_role == 'staff' %}selected{% endif %}>
+                    Staff
+                </option>
+            </select>
+
+            <select name="status">
+                <option value="">All Status</option>
+                <option value="active" {% if selected_status == 'active' %}selected{% endif %}>
+                    Active
+                </option>
+                <option value="inactive" {% if selected_status == 'inactive' %}selected{% endif %}>
+                    Inactive
+                </option>
+            </select>
+
+            <button type="submit" class="search-btn">Search</button>
+
+            <a href="{% url 'user_management' %}" class="reset-btn">
+                Reset
+            </a>
+
+        </form>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for user in users %}
+
+                    <tr>
+                        <td>{{ user.username }}</td>
+
+                        <td>
+                            {{ user.first_name }} {{ user.last_name }}
+                        </td>
+
+                        <td>{{ user.email }}</td>
+
+                        <td>
+                            <span class="role">
+                                {{ user.get_role_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if user.is_active %}
+                                <span class="active">Active</span>
+                            {% else %}
+                                <span class="inactive">Inactive</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <form method="POST"
+                                  action="{% url 'toggle_user_status' user.id %}"
+                                  onsubmit="return confirm('Are you sure you want to change this user status?');">
+
+                                {% csrf_token %}
+
+                                {% if user.is_active %}
+                                    <button type="submit"
+                                            class="action-btn deactivate-btn">
+                                        Deactivate
+                                    </button>
+                                {% else %}
+                                    <button type="submit"
+                                            class="action-btn activate-btn">
+                                        Activate
+                                    </button>
+                                {% endif %}
+
+                            </form>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="empty">
+                            No users found.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
